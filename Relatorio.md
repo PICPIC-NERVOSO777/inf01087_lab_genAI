@@ -93,4 +93,195 @@ Fórmulas e formatação: calcula a gorjeta, soma ao total, divide pelo número 
 
 **Análise:**
 
-O programa foi simples e resumido e para a ideia de problema a ser resolvido ele
+O programa foi simples e resumido e para a ideia de solução a ser resolvido ele entregou um bom codígo.
+
+---
+
+### **Pedi para ele atualizar o programa inserindo comentários, exemplos de entrada e saída e tratamento de erros e ele me entregou:**
+
+Aqui está a versão atualizada do programa em **Python**, agora com **comentários explicativos**, **tratamento de erros mais completo** (incluindo `ValueError`, `ZeroDivisionError`, `KeyboardInterrupt` e `EOFError`) e **exemplos de entrada e saída**.
+
+```
+def ler_float_positivo(mensagem: str, permitir_zero: bool = False) -> float:
+    """Lê um número decimal positivo (ou zero, se permitido) com validação."""
+    while True:
+        try:
+            # Remove espaços extras e aceita vírgula ou ponto como separador decimal
+            texto = input(mensagem).strip().replace(",", ".")
+            valor = float(texto)
+
+            # Verifica se o valor respeita o limite mínimo permitido
+            if permitir_zero and valor < 0:
+                print("Erro: o valor não pode ser negativo. Tente novamente.")
+                continue
+            if not permitir_zero and valor <= 0:
+                print("Erro: o valor deve ser maior que zero. Tente novamente.")
+                continue
+
+            return valor
+        except ValueError:
+            # Captura entradas como letras, símbolos ou strings vazias
+            print("Erro: entrada inválida. Digite um número (ex: 45.50 ou 45,50).")
+
+
+def ler_inteiro_positivo(mensagem: str) -> int:
+    """Lê um número inteiro maior que zero com validação."""
+    while True:
+        try:
+            texto = input(mensagem).strip()
+            valor = int(texto)
+
+            # Garante que há ao menos 1 pessoa para dividir a conta
+            if valor <= 0:
+                print("Erro: o número de pessoas deve ser pelo menos 1.")
+                continue
+
+            return valor
+        except ValueError:
+            # Captura números decimais (ex: 2.5) ou textos inválidos
+            print("Erro: digite um número inteiro válido (ex: 1, 2, 4).")
+
+
+def calcular_conta() -> None:
+    """Executa o fluxo principal da calculadora de conta e gorjeta."""
+    print("=== Calculadora de Conta e Gorjeta ===")
+
+    try:
+        # Solicita os dados já validados pelas funções auxiliares
+        valor_conta = ler_float_positivo("Valor total da conta (R$): ", permitir_zero=False)
+        porcentagem_gorjeta = ler_float_positivo("Porcentagem da gorjeta (ex: 10): ", permitir_zero=True)
+        num_pessoas = ler_inteiro_positivo("Dividir por quantas pessoas? ")
+
+        # Calcula gorjeta, total final e divisão por pessoa
+        gorjeta = valor_conta * (porcentagem_gorjeta / 100)
+        total_final = valor_conta + gorjeta
+        por_pessoa = total_final / num_pessoas
+
+        # Exibe o resumo formatado com duas casas decimais
+        print("\n--- Resumo ---")
+        print(f"Gorjeta: R$ {gorjeta:.2f}")
+        print(f"Total com gorjeta: R$ {total_final:.2f}")
+        print(f"Valor por pessoa: R$ {por_pessoa:.2f}")
+
+    except ZeroDivisionError:
+        # Proteção extra caso num_pessoas seja zero em alguma alteração futura
+        print("Erro: não é possível dividir a conta por zero pessoas.")
+    except (KeyboardInterrupt, EOFError):
+        # Trata interrupção do usuário (Ctrl+C ou fim da entrada padrão) com elegância
+        print("\nOperação cancelada pelo usuário.")
+
+
+# Garante que o programa só rode quando executado diretamente
+if __name__ == "__main__":
+    calcular_conta()
+
+```
+
+---
+
+### Exemplos de entrada e saída
+
+#### 1. Execução normal (com vírgula e ponto)
+
+**Entrada:**
+
+```text
+Valor total da conta (R$): 120,00
+Porcentagem da gorjeta (ex: 10): 15
+Dividir por quantas pessoas? 3
+
+```
+
+**Saída:**
+
+```text
+=== Calculadora de Conta e Gorjeta ===
+
+--- Resumo ---
+Gorjeta: R$ 18.00
+Total com gorjeta: R$ 138.00
+Valor por pessoa: R$ 46.00
+
+```
+
+#### 2. Gorjeta zero (sem gorjeta, apenas divisão da conta)
+
+**Entrada:**
+
+```text
+Valor total da conta (R$): 80.00
+Porcentagem da gorjeta (ex: 10): 0
+Dividir por quantas pessoas? 2
+
+```
+
+**Saída:**
+
+```text
+=== Calculadora de Conta e Gorjeta ===
+
+--- Resumo ---
+Gorjeta: R$ 0.00
+Total com gorjeta: R$ 80.00
+Valor por pessoa: R$ 40.00
+
+```
+
+#### 3. Entradas inválidas sendo tratadas antes de encerrar
+
+**Entrada:**
+
+```text
+Valor total da conta (R$): abc
+Valor total da conta (R$): -50
+Valor total da conta (R$): 100
+Porcentagem da gorjeta (ex: 10): -5
+Porcentagem da gorjeta (ex: 10): 10
+Dividir por quantas pessoas? 0
+Dividir por quantas pessoas? 2.5
+Dividir por quantas pessoas? 2
+
+```
+
+**Saída:**
+
+```text
+=== Calculadora de Conta e Gorjeta ===
+Erro: entrada inválida. Digite um número (ex: 45.50 ou 45,50).
+Erro: o valor deve ser maior que zero. Tente novamente.
+Erro: o valor não pode ser negativo. Tente novamente.
+Erro: o número de pessoas deve ser pelo menos 1.
+Erro: digite um número inteiro válido (ex: 1, 2, 4).
+
+--- Resumo ---
+Gorjeta: R$ 10.00
+Total com gorjeta: R$ 110.00
+Valor por pessoa: R$ 55.00
+
+```
+
+#### 4. Interrupção pelo usuário (`Ctrl + C`)
+
+**Entrada:**
+
+```text
+Valor total da conta (R$): ^C
+
+```
+
+**Saída:**
+
+```text
+=== Calculadora de Conta e Gorjeta ===
+Operação cancelada pelo usuário.
+
+```
+
+---
+
+### O que mudou no tratamento de erros
+
+* **Repetição até acertar (`while True`)**: em vez de fechar o programa no primeiro erro, ele avisa o problema e pede o campo novamente.
+* **Aceitação de vírgula e ponto**: `.replace(",", ".")` evita erro quando o usuário digita valores no padrão brasileiro (ex: `120,00`).
+* **Regras específicas por campo**: conta e pessoas exigem valores maiores que zero; gorjeta aceita `0` (caso não haja gorjeta), mas bloqueia números negativos.
+* **Erros de sistema/interrupção**: `KeyboardInterrupt` e `EOFError` evitam *traceback* feio se o usuário cancelar a execução.
